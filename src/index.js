@@ -6,6 +6,7 @@ import {
   GatewayIntentBits
 } from "discord.js";
 import ping from "./commands/ping.js";
+import send from "./commands/send.js";
 
 if (!process.env.DISCORD_TOKEN) {
   throw new Error("Missing DISCORD_TOKEN in .env.");
@@ -17,6 +18,7 @@ const client = new Client({
 
 client.commands = new Collection();
 client.commands.set(ping.data.name, ping);
+client.commands.set(send.data.name, send);
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Logged in as ${readyClient.user.tag}`);
