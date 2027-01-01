@@ -225,6 +225,11 @@ export default {
     }
 
     if (action === "warn") {
+      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+      if (!member) {
+        await interaction.reply({ content: "That user is not currently a member of this server.", ephemeral: true });
+        return;
+      }
       const count = await saveWarning(interaction.guildId, user.id, {
         reason: interaction.options.getString("reason", true).trim(),
         moderatorId: interaction.user.id,
@@ -242,9 +247,9 @@ export default {
         await interaction.reply({ content: `**${target.tag}** has no saved warnings.`, ephemeral: true });
         return;
       }
-      const recent = entries.slice(-10).reverse();
+      const recent = entries.slice(-5).reverse();
       const lines = recent.map((entry, index) =>
-        `**${entries.length - index}.** ${entry.reason}\nModerator: <@${entry.moderatorId}> · <t:${Math.floor(new Date(entry.timestamp).getTime() / 1000)}:R>`
+        `**${entries.length - index}.** ${entry.reason.slice(0, 250)}\nModerator: <@${entry.moderatorId}> · <t:${Math.floor(new Date(entry.timestamp).getTime() / 1000)}:R>`
       );
       await interaction.reply({
         content: `**Warnings for ${target.tag}** · ${entries.length} total\n\n${lines.join("\n\n")}`,
