@@ -7,6 +7,7 @@ import {
 } from "discord.js";
 import ping from "./commands/ping.js";
 import send from "./commands/send.js";
+import moderation from "./commands/moderation.js";
 
 if (!process.env.DISCORD_TOKEN) {
   throw new Error("Missing DISCORD_TOKEN in .env.");
@@ -17,8 +18,9 @@ const client = new Client({
 });
 
 client.commands = new Collection();
-client.commands.set(ping.data.name, ping);
-client.commands.set(send.data.name, send);
+for (const command of [ping, send, moderation]) {
+  client.commands.set(command.data.name, command);
+}
 
 client.once(Events.ClientReady, (readyClient) => {
   console.log(`Logged in as ${readyClient.user.tag}`);
@@ -36,7 +38,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     console.error(`Command error (${interaction.commandName}):`, error);
 
     const reply = {
-      content: "Something went wrong while running that command.",
+      content: "Something went wrong while running that command. Check the bot console for details.",
       ephemeral: true
     };
 
