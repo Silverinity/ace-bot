@@ -187,7 +187,7 @@ const data = new SlashCommandBuilder()
       .addStringOption(option => option.setName("color").setDescription("Role colour in hex, for example #5865F2").setMinLength(7).setMaxLength(7).setRequired(false))
       .addAttachmentOption(option => option.setName("icon").setDescription("Optional image for the team role icon").setRequired(false)))
     .addSubcommand(command => command.setName("delete").setDescription("Delete an empty team; retain match history.")
-      .addStringOption(option => option.setName("team").setDescription("Team name or ID").setRequired(true))))
+      .addStringOption(option => option.setName("team").setDescription("Choose a team").setRequired(true).setAutocomplete(true))))
   .addSubcommand(command => command.setName("sign").setDescription("Sign a player as a starter or substitute.")
     .addUserOption(option => option.setName("player").setDescription("Player to sign").setRequired(true))
     .addStringOption(option => option.setName("team").setDescription("Choose a team").setRequired(true).setAutocomplete(true))
@@ -197,17 +197,17 @@ const data = new SlashCommandBuilder()
     .addUserOption(option => option.setName("player").setDescription("Player to remove").setRequired(true))
     .addStringOption(option => option.setName("team").setDescription("Choose the team").setRequired(true).setAutocomplete(true)))
   .addSubcommand(command => command.setName("roster").setDescription("View a team's starters and substitutes.")
-    .addStringOption(option => option.setName("team").setDescription("Team name or ID").setRequired(true)))
+    .addStringOption(option => option.setName("team").setDescription("Choose a team").setRequired(true).setAutocomplete(true)))
   .addSubcommand(command => command.setName("profile").setDescription("View a team's ELO profile.")
-    .addStringOption(option => option.setName("team").setDescription("Team name or ID").setRequired(true)))
+    .addStringOption(option => option.setName("team").setDescription("Choose a team").setRequired(true).setAutocomplete(true)))
   .addSubcommand(command => command.setName("record").setDescription("Record a 4v4 match and update both teams' ELO.")
-    .addStringOption(option => option.setName("team_a").setDescription("First team name or ID").setRequired(true))
-    .addStringOption(option => option.setName("team_b").setDescription("Second team name or ID").setRequired(true))
+    .addStringOption(option => option.setName("team_a").setDescription("Choose the first team").setRequired(true).setAutocomplete(true))
+    .addStringOption(option => option.setName("team_b").setDescription("Choose the second team").setRequired(true).setAutocomplete(true))
     .addStringOption(option => option.setName("result").setDescription("Match result").setRequired(true)
       .addChoices({ name: "Team A wins", value: "a" }, { name: "Team B wins", value: "b" }, { name: "Draw", value: "draw" })))
   .addSubcommand(command => command.setName("leaderboard").setDescription("View the team ELO leaderboard."))
   .addSubcommand(command => command.setName("history").setDescription("View recent match history.")
-    .addStringOption(option => option.setName("team").setDescription("Optional team name or ID").setRequired(false))
+    .addStringOption(option => option.setName("team").setDescription("Filter by team (optional)").setRequired(false).setAutocomplete(true))
     .addIntegerOption(option => option.setName("limit").setDescription("Number of matches (1–15)").setMinValue(1).setMaxValue(15).setRequired(false)))
   .addSubcommand(command => command.setName("config").setDescription("Configure staff role and result channel (Administrator only).")
     .addRoleOption(option => option.setName("staff_role").setDescription("Role allowed to manage teams and matches").setRequired(false))
@@ -527,7 +527,7 @@ async function autocomplete(interaction) {
     return;
   }
   const focused = interaction.options.getFocused(true);
-  if (focused.name !== "team") {
+  if (!["team", "team_a", "team_b"].includes(focused.name)) {
     await interaction.respond([]);
     return;
   }
