@@ -30,18 +30,20 @@ The official Discord bot for the Optimal Ace community.
 
 ### Team ELO
 
-- `/elo team create` — create a team at 1000 ELO.
-- `/elo team delete` — delete an empty team; old match history remains.
-- `/elo sign` — sign a player as a starter or substitute.
-- `/elo unsign` — remove a player from their team.
+- `/elo team create` — create a team at 1000 ELO and create its matching Discord role, with optional role colour and icon.
+- `/elo team delete` — delete an empty team and its Discord role; old match history remains.
+- `/elo sign` — sign a player as a starter or substitute and automatically add the team role.
+- `/elo unsign` — remove a player from their team and automatically remove the team role.
 - `/elo roster` — view four starter slots and two substitute slots.
 - `/elo profile` — view team ELO, peak, record and roster counts.
 - `/elo record` — record a head-to-head 4v4 result (Team A win, Team B win or draw).
 - `/elo leaderboard` — view teams ordered by numerical ELO.
 - `/elo history` — view recent match results and rating changes.
-- `/elo config` — configure the ELO staff role and result announcement channel (Administrator only).
+- `/elo config` — configure the ELO staff role, match result channel and team signing activity channel (Administrator only).
 
 ELO management actions require the configured ELO staff role or Administrator permission. Before a staff role is configured, only Administrators can manage teams, sign players or record matches. Public viewing commands are available to everyone.
+
+The bot needs the **Manage Roles** permission, and its highest role must remain above the team roles. Discord may reject a role icon if the server does not support role icons; in that case, the team role is still created with its selected colour.
 
 Each team has a maximum of four starters and two substitutes. A player can only be signed to one team in a server. A recorded match requires exactly four starters on each team. Team ELO is independent of its roster and is not reset when players are signed or removed.
 
