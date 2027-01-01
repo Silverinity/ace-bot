@@ -135,8 +135,7 @@ export default {
 
     if (!interaction.memberPermissions?.has(requiredPermission)) {
       await interaction.reply({
-        content: "You don't have the server permission required for this action.",
-        ephemeral: true
+        content: "You don't have the server permission required for this action."
       });
       return;
     }
@@ -144,8 +143,7 @@ export default {
     const botMember = interaction.guild.members.me;
     if (!botMember?.permissions.has(requiredPermission)) {
       await interaction.reply({
-        content: "Optimal Ace is missing the required server permission for this action.",
-        ephemeral: true
+        content: "Optimal Ace is missing the required server permission for this action."
       });
       return;
     }
@@ -155,11 +153,11 @@ export default {
 
     if (["ban", "kick", "timeout", "untimeout", "warn"].includes(action)) {
       if (user.id === interaction.user.id) {
-        await interaction.reply({ content: "You can't use this action on yourself.", ephemeral: true });
+        await interaction.reply({ content: "You can't use this action on yourself." });
         return;
       }
       if (user.id === interaction.client.user.id) {
-        await interaction.reply({ content: "I can't use this action on myself.", ephemeral: true });
+        await interaction.reply({ content: "I can't use this action on myself." });
         return;
       }
     }
@@ -167,67 +165,67 @@ export default {
     if (action === "ban") {
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       if (member && !member.bannable) {
-        await interaction.reply({ content: "I can't ban that member. Check the bot's role position and permissions.", ephemeral: true });
+        await interaction.reply({ content: "I can't ban that member. Check the bot's role position and permissions." });
         return;
       }
       const deleteDays = interaction.options.getInteger("delete_days") ?? 0;
       await interaction.guild.members.ban(user.id, { reason, deleteMessageSeconds: deleteDays * 86400 });
-      await interaction.reply({ content: `Banned **${user.tag}**. Reason: ${reason}`, ephemeral: true });
+      await interaction.reply({ content: `Banned **${user.tag}**. Reason: ${reason}` });
       return;
     }
 
     if (action === "unban") {
       const userId = interaction.options.getString("user_id", true);
       if (!isDiscordId(userId)) {
-        await interaction.reply({ content: "Enter a valid Discord user ID.", ephemeral: true });
+        await interaction.reply({ content: "Enter a valid Discord user ID." });
         return;
       }
       await interaction.guild.members.unban(userId, reason);
-      await interaction.reply({ content: `Unbanned user \`${userId}\`.`, ephemeral: true });
+      await interaction.reply({ content: `Unbanned user \`${userId}\`.` });
       return;
     }
 
     if (action === "kick" || action === "timeout" || action === "untimeout") {
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       if (!member) {
-        await interaction.reply({ content: "That user isn't currently a member of this server.", ephemeral: true });
+        await interaction.reply({ content: "That user isn't currently a member of this server." });
         return;
       }
 
       if (action === "kick") {
         if (!member.kickable) {
-          await interaction.reply({ content: "I can't kick that member. Check role hierarchy and bot permissions.", ephemeral: true });
+          await interaction.reply({ content: "I can't kick that member. Check role hierarchy and bot permissions." });
           return;
         }
         await member.kick(reason);
-        await interaction.reply({ content: `Kicked **${user.tag}**. Reason: ${reason}`, ephemeral: true });
+        await interaction.reply({ content: `Kicked **${user.tag}**. Reason: ${reason}` });
         return;
       }
 
       if (action === "timeout") {
         if (!member.moderatable) {
-          await interaction.reply({ content: "I can't timeout that member. Check role hierarchy and bot permissions.", ephemeral: true });
+          await interaction.reply({ content: "I can't timeout that member. Check role hierarchy and bot permissions." });
           return;
         }
         const minutes = interaction.options.getInteger("minutes", true);
         await member.timeout(minutes * 60 * 1000, reason);
-        await interaction.reply({ content: `Timed out **${user.tag}** for **${minutes} minute(s)**. Reason: ${reason}`, ephemeral: true });
+        await interaction.reply({ content: `Timed out **${user.tag}** for **${minutes} minute(s)**. Reason: ${reason}` });
         return;
       }
 
       if (!member.moderatable) {
-        await interaction.reply({ content: "I can't remove that member's timeout. Check role hierarchy and bot permissions.", ephemeral: true });
+        await interaction.reply({ content: "I can't remove that member's timeout. Check role hierarchy and bot permissions." });
         return;
       }
       await member.timeout(null, reason);
-      await interaction.reply({ content: `Removed **${user.tag}**'s timeout.`, ephemeral: true });
+      await interaction.reply({ content: `Removed **${user.tag}**'s timeout.` });
       return;
     }
 
     if (action === "warn") {
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       if (!member) {
-        await interaction.reply({ content: "That user is not currently a member of this server.", ephemeral: true });
+        await interaction.reply({ content: "That user is not currently a member of this server." });
         return;
       }
       const count = await saveWarning(interaction.guildId, user.id, {
@@ -235,7 +233,7 @@ export default {
         moderatorId: interaction.user.id,
         timestamp: new Date().toISOString()
       });
-      await interaction.reply({ content: `Warned **${user.tag}**. They now have **${count}** saved warning(s). Reason: ${interaction.options.getString("reason", true)}`, ephemeral: true });
+      await interaction.reply({ content: `Warned **${user.tag}**. They now have **${count}** saved warning(s). Reason: ${interaction.options.getString("reason", true)}` });
       return;
     }
 
@@ -244,7 +242,7 @@ export default {
       const data = await readWarnings();
       const entries = data[interaction.guildId]?.[target.id] ?? [];
       if (entries.length === 0) {
-        await interaction.reply({ content: `**${target.tag}** has no saved warnings.`, ephemeral: true });
+        await interaction.reply({ content: `**${target.tag}** has no saved warnings.` });
         return;
       }
       const recent = entries.slice(-5).reverse();
@@ -253,8 +251,7 @@ export default {
       );
       await interaction.reply({
         content: `**Warnings for ${target.tag}** · ${entries.length} total\n\n${lines.join("\n\n")}`,
-        allowedMentions: { parse: [] },
-        ephemeral: true
+        allowedMentions: { parse: [] }
       });
       return;
     }
@@ -262,14 +259,13 @@ export default {
     if (action === "clear") {
       const channel = interaction.options.getChannel("channel") ?? interaction.channel;
       if (!channel?.isTextBased() || typeof channel.bulkDelete !== "function") {
-        await interaction.reply({ content: "That channel doesn't support bulk message deletion.", ephemeral: true });
+        await interaction.reply({ content: "That channel doesn't support bulk message deletion." });
         return;
       }
       const amount = interaction.options.getInteger("amount", true);
       const deleted = await channel.bulkDelete(amount, true);
       await interaction.reply({
-        content: `Deleted **${deleted.size}** recent message(s) in ${channel}. Messages older than 14 days are skipped by Discord.`,
-        ephemeral: true
+        content: `Deleted **${deleted.size}** recent message(s) in ${channel}. Messages older than 14 days are skipped by Discord.`
       });
       return;
     }
@@ -277,7 +273,7 @@ export default {
     if (action === "lock" || action === "unlock") {
       const channel = interaction.options.getChannel("channel") ?? interaction.channel;
       if (!channel?.isTextBased() || !channel.permissionOverwrites) {
-        await interaction.reply({ content: "That channel can't be locked with this command.", ephemeral: true });
+        await interaction.reply({ content: "That channel can't be locked with this command." });
         return;
       }
       const sendMessages = action === "lock" ? false : null;
@@ -287,8 +283,7 @@ export default {
       await interaction.reply({
         content: action === "lock"
           ? `Locked ${channel} for @everyone.`
-          : `Removed the @everyone send-message override in ${channel}.`,
-        ephemeral: true
+          : `Removed the @everyone send-message override in ${channel}.`
       });
     }
   }
