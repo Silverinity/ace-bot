@@ -8,6 +8,7 @@ import {
 import ping from "./commands/ping.js";
 import send from "./commands/send.js";
 import moderation from "./commands/moderation.js";
+import elo from "./commands/elo.js";
 
 if (!process.env.DISCORD_TOKEN) {
   throw new Error("Missing DISCORD_TOKEN in .env.");
@@ -18,7 +19,7 @@ const client = new Client({
 });
 
 client.commands = new Collection();
-for (const command of [ping, send, moderation]) {
+for (const command of [ping, send, moderation, elo]) {
   client.commands.set(command.data.name, command);
 }
 
