@@ -67,7 +67,9 @@ function findTeam(guild, input) {
 function requireStaff(interaction, guild) {
   if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return;
   const roleId = guild.config.staffRoleId;
-  if (roleId && interaction.member?.roles?.cache?.has(roleId)) return;
+  const roles = interaction.member?.roles;
+  const hasRole = Boolean(roleId && (roles?.cache?.has(roleId) || (Array.isArray(roles) && roles.includes(roleId))));
+  if (hasRole) return;
   throw new Error(roleId
     ? "You need the configured ELO staff role or Administrator permission."
     : "ELO staff access is not configured. An administrator must run /elo config first.");
