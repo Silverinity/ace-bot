@@ -1,5 +1,6 @@
 node_modules/
 .env
 data/warnings.json
+data/elo.json
 npm-debug.log*
 .DS_Store
