@@ -141,11 +141,12 @@ const data = new SlashCommandBuilder()
       .addStringOption(option => option.setName("team").setDescription("Team name or ID").setRequired(true))))
   .addSubcommand(command => command.setName("sign").setDescription("Sign a player as a starter or substitute.")
     .addUserOption(option => option.setName("player").setDescription("Player to sign").setRequired(true))
-    .addStringOption(option => option.setName("team").setDescription("Team name or ID").setRequired(true))
+    .addStringOption(option => option.setName("team").setDescription("Choose a team").setRequired(true).setAutocomplete(true))
     .addStringOption(option => option.setName("slot").setDescription("Roster position").setRequired(true)
       .addChoices({ name: "Starter", value: "starter" }, { name: "Substitute", value: "substitute" })))
-  .addSubcommand(command => command.setName("unsign").setDescription("Remove a player from their team.")
-    .addUserOption(option => option.setName("player").setDescription("Player to remove").setRequired(true)))
+  .addSubcommand(command => command.setName("unsign").setDescription("Remove a player from a selected team.")
+    .addUserOption(option => option.setName("player").setDescription("Player to remove").setRequired(true))
+    .addStringOption(option => option.setName("team").setDescription("Choose the team").setRequired(true).setAutocomplete(true)))
   .addSubcommand(command => command.setName("roster").setDescription("View a team's starters and substitutes.")
     .addStringOption(option => option.setName("team").setDescription("Team name or ID").setRequired(true)))
   .addSubcommand(command => command.setName("profile").setDescription("View a team's ELO profile.")
@@ -229,17 +230,14 @@ async function execute(interaction) {
     if (sub === "unsign") {
       requireStaff(interaction, guild);
       const player = interaction.options.getUser("player", true);
-      const teamName = await mutateGuild(interaction.guildId, current => {
-        for (const team of Object.values(current.teams)) {
-          const index = team.roster.findIndex(member => member.userId === player.id);
-          if (index !== -1) {
-            team.roster.splice(index, 1);
-            return team.name;
-          }
-        }
-        throw new Error("That player is not signed to a team.");
+      const team = findTeamOrThrow(guild, interaction.options.getString("team", true));
+      await mutateGuild(interaction.guildId, current => {
+        const latest = findTeamOrThrow(current, team.id);
+        const index = latest.roster.findIndex(member => member.userId === player.id);
+        if (index === -1) throw new Error("That player is not signed to **" + latest.name + "**.");
+        latest.roster.splice(index, 1);
       });
-      await interaction.reply({ content: "Removed " + player.toString() + " from **" + teamName + "**. Team ELO was unchanged.", ephemeral: true });
+      await interaction.reply({ content: "Removed " + player.toString() + " from **" + team.name + "**. Team ELO was unchanged.", ephemeral: true });
       return;
     }
 
@@ -376,4 +374,24 @@ async function execute(interaction) {
   }
 }
 
-export default { data, execute };
+async function autocomplete(interaction) {
+  if (!interaction.inGuild()) {
+    await interaction.respond([]);
+    return;
+  }
+  const focused = interaction.options.getFocused(true);
+  if (focused.name !== "team") {
+    await interaction.respond([]);
+    return;
+  }
+  const guild = await readGuild(interaction.guildId);
+  const query = String(focused.value || "").toLocaleLowerCase();
+  const choices = Object.values(guild.teams)
+    .filter(team => team.name.toLocaleLowerCase().includes(query) || team.id.toLocaleLowerCase().includes(query))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .slice(0, 25)
+    .map(team => ({ name: team.name + " (" + team.elo + " ELO)", value: team.id }));
+  await interaction.respond(choices);
+}
+
+export default { data, execute, autocomplete };
