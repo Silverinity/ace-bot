@@ -28,6 +28,25 @@ The official Discord bot for the Optimal Ace community.
 - `/moderation clear` — bulk-delete up to 100 recent messages.
 - `/moderation lock` and `/moderation unlock` — change whether @everyone can send messages in a channel.
 
+### Team ELO
+
+- `/elo team create` — create a team at 1000 ELO.
+- `/elo team delete` — delete an empty team; old match history remains.
+- `/elo sign` — sign a player as a starter or substitute.
+- `/elo unsign` — remove a player from their team.
+- `/elo roster` — view four starter slots and two substitute slots.
+- `/elo profile` — view team ELO, peak, record and roster counts.
+- `/elo record` — record a head-to-head 4v4 result (Team A win, Team B win or draw).
+- `/elo leaderboard` — view teams ordered by numerical ELO.
+- `/elo history` — view recent match results and rating changes.
+- `/elo config` — configure the ELO staff role and result announcement channel (Administrator only).
+
+ELO management actions require the configured ELO staff role or Administrator permission. Before a staff role is configured, only Administrators can manage teams, sign players or record matches. Public viewing commands are available to everyone.
+
+Each team has a maximum of four starters and two substitutes. A player can only be signed to one team in a server. A recorded match requires exactly four starters on each team. Team ELO is independent of its roster and is not reset when players are signed or removed.
+
+Ratings start at 1000 and use standard two-team Elo with K = 32 and a 400-point scale. A win, loss or draw updates both teams by equal and opposite amounts. Match results are saved in `data/elo.json`; this file is local to the bot host and is intentionally excluded from Git.
+
 Moderation commands check the matching Discord permission at runtime. The bot also needs the relevant permission and a sufficiently high role position. Saved warnings are stored in `data/warnings.json` on the machine running the bot.
 
 ## Security
